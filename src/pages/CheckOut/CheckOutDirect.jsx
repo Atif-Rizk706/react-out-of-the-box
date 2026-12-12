@@ -182,7 +182,7 @@ const CheckOutDirect = () => {
                                     </option>
                                     {regionsData?.data?.map((region) => (
                                         <option key={region.id} value={region.id}>
-                                            {region.name || region.shipping_name}
+                                            {region.shipping_name}
                                         </option>
                                     ))}
                                 </select>
