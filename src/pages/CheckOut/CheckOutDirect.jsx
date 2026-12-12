@@ -2,7 +2,7 @@ import "./CheckOut.scss";
 import { useGovernoratesQuery, useRegionsQuery } from "../../redux/slice/locationsSlice/locationsSlice";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, Navigate } from "react-router-dom";
 import { getUserToken } from "../../utils/CookisAuth";
 import { useProfileQuery } from "../../redux/slice/authSlice/authSlice";
 import Loading from "../../components/Loading/Loading";
@@ -32,8 +32,7 @@ const CheckOutDirect = () => {
     const [makeDirectOrder, { isLoading: loadSubmit }] = useMakeDirectOrderMutation();
 
     if (!order) {
-        navigate("/");
-        return null;
+        return <Navigate to="/" replace />;
     }
 
     const handleSubmit = async (e) => {
@@ -43,6 +42,7 @@ const CheckOutDirect = () => {
         const nameValue = e.target.elements.name.value.trim();
         const phoneValue = e.target.elements.phone.value.trim();
         const stateIdValue = e.target.elements.state_id.value;
+        const regionIdValue = e.target.elements.region_id.value;
 
         if (!nameValue) errors.name = "الاسم مطلوب";
 
@@ -56,9 +56,9 @@ const CheckOutDirect = () => {
             errors.state_id = t("country_city_required");
         }
 
-        // if (!regionIdValue) {
-        //     errors.region_id = "يرجى اختيار المنطقة";
-        // }
+        if (!regionIdValue) {
+            errors.region_id = "يرجى اختيار المنطقة";
+        }
 
         if (Object.keys(errors).length > 0) {
             setFormErrors(errors);
@@ -76,7 +76,9 @@ const CheckOutDirect = () => {
             name: nameValue,
             phone: phoneValue,
             state_id: +stateIdValue,
+            region_id: +regionIdValue,
             address: e.target.elements.address.value,
+            notes: e.target.elements.notes.value,
             is_offer: order.is_offer,
             delivery_price: shippingPrice,
             payment_type: "cash",
@@ -163,10 +165,11 @@ const CheckOutDirect = () => {
                         </div>
 
                         {/* 2. اختيار المنطقة (Region) */}
-                        {/* <div className="group">
+                        <div className="group">
                             <div className="input-group">
                                 <label>المنطقة (Region)</label>
                                 <select
+                                    key={selectedStateId}
                                     name="region_id"
                                     disabled={!selectedStateId}
                                     style={{ borderColor: formErrors.region_id ? "red" : "" }}
@@ -179,13 +182,13 @@ const CheckOutDirect = () => {
                                     </option>
                                     {regionsData?.data?.map((region) => (
                                         <option key={region.id} value={region.id}>
-                                            {region.name}
+                                            {region.name || region.shipping_name}
                                         </option>
                                     ))}
                                 </select>
                                 {formErrors.region_id && <span style={{ color: "red", fontSize: "12px" }}>{formErrors.region_id}</span>}
                             </div>
-                        </div> */}
+                        </div>
 
                         <div className="group">
                             <div className="input-group">
