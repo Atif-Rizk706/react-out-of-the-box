@@ -9,6 +9,17 @@ import Loading from "../../components/Loading/Loading";
 import { useMakeDirectOrderMutation } from "../../redux/slice/checkoutDirect/checkoutDirect";
 import toast from "react-hot-toast";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
+import OrderSuccessModal from "../../components/OrderSuccessModal/OrderSuccessModal";
+
+const extractOrderId = (res) =>
+    res?.data?.id ??
+    res?.order?.id ??
+    res?.data?.order?.id ??
+    res?.id ??
+    res?.order_id ??
+    res?.data?.order_id ??
+    (Array.isArray(res?.data) ? res.data[0]?.id : null) ??
+    null;
 
 const CheckOutDirect = () => {
     const location = useLocation();
@@ -24,6 +35,7 @@ const CheckOutDirect = () => {
     const [shippingPrice, setShippingPrice] = useState(0);
     const [selectedStateId, setSelectedStateId] = useState("");
     const [formErrors, setFormErrors] = useState({});
+    const [successOrder, setSuccessOrder] = useState(null);
 
     const { data: regionsData = {}, isLoading: loadRegions } = useRegionsQuery(selectedStateId, {
         skip: !selectedStateId,
@@ -35,8 +47,16 @@ const CheckOutDirect = () => {
         return <Navigate to="/" replace />;
     }
 
+    const totalAmount = Number(order?.total || 0) + Number(shippingPrice || 0);
+
+    const handleCloseSuccessModal = () => {
+        setSuccessOrder(null);
+        navigate("/", { replace: true });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (successOrder) return;
 
         const errors = {};
         const nameValue = e.target.elements.name.value.trim();
@@ -71,7 +91,7 @@ const CheckOutDirect = () => {
         const data = {
             product_id: order.product_id,
             quantity: order.quantity,
-            total: order.total + shippingPrice,
+            total: totalAmount,
             sub_total: order.total,
             name: nameValue,
             phone: phoneValue,
@@ -86,11 +106,22 @@ const CheckOutDirect = () => {
         };
 
         try {
-            await makeDirectOrder({ token, payload: data }).unwrap();
-            toast.success("تم إرسال الطلب بنجاح");
-            navigate("/");
-        } catch {
-            toast.error(t("unexpected_error"));
+            const res = await makeDirectOrder({ token, payload: data }).unwrap();
+            if (res?.status === false || res?.status === 0) {
+                toast.error(res?.message || t("unexpected_error"));
+                return;
+            }
+
+            setSuccessOrder({
+                id: extractOrderId(res),
+                productName: order.is_relatedoffer
+                    ? order.product_names?.join(" + ")
+                    : order.product_name,
+                quantity: order.is_relatedoffer ? null : order.quantity,
+                total: totalAmount,
+            });
+        } catch (err) {
+            toast.error(err?.data?.message || t("unexpected_error"));
         }
     };
 
@@ -234,16 +265,22 @@ const CheckOutDirect = () => {
                             </div>
                             <div className="total-products">
                                 <p>{t("total")}</p>
-                                <p>EGP {order.total + shippingPrice}</p>
+                                <p>EGP {totalAmount}</p>
                             </div>
                         </div>
 
-                        <button className="pay" type="submit" form="checkout-form" disabled={loadSubmit}>
+                        <button className="pay" type="submit" form="checkout-form" disabled={loadSubmit || Boolean(successOrder)}>
                             {loadSubmit ? <SmallLoad /> : "إتمام الطلب"}
                         </button>
                     </form>
                 </div>
             </div>
+
+            <OrderSuccessModal
+                isOpen={Boolean(successOrder)}
+                orderData={successOrder}
+                onClose={handleCloseSuccessModal}
+            />
         </div>
     );
 };

@@ -179,5 +179,10 @@
      "buy_now":"buy now",
     "pieces":"pieces",
     "buy":"buy",
-    "product_name":"product name"
+    "product_name":"product name",
+    "order_placed_success": "Order Completed Successfully",
+    "order_success_desc": "Thank you for your order! We have received it and will contact you soon.",
+    "back_to_home": "Back to Home",
+    "copy_order_id": "Copy Order Number",
+    "copied": "Copied"
 }
