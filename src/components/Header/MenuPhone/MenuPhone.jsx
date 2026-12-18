@@ -98,7 +98,7 @@ const MenuPhone = ({ menuPhone, setMenuPhone }) => {
                     <li>
                         <Link to="/blogs" onClick={() => setMenuPhone(false)}>
                             <span><FileText size={18} /></span>
-                            <span>{t("blog")}</span>
+                            <span>{t("policies")}</span>
                         </Link>
                     </li>
                     <li>
@@ -125,10 +125,10 @@ const MenuPhone = ({ menuPhone, setMenuPhone }) => {
                             <span>user123@gmail.com</span>
                         </a>
                     </li> */}
-                    <li>
+                    {/* <li>
                         <span><Check /></span>
                         <span>{t("free_shipping")}</span>
-                    </li>
+                    </li> */}
                     <li>
                         <span><Check /></span>
                         <span>{t("secure_payment")}</span>
